@@ -1,6 +1,90 @@
-# Placeholder. Authors, version, date and identifiers will be added at publication.
 cff-version: 1.2.0
-message: "Citation details will be added when the associated manuscript is published."
-title: "Local Language Models for Electrochemistry: What Literature-Derived Fine-Tuning Changes, and What It Costs"
+message: >-
+  If you use this code or data, please cite the accompanying preprint
+  listed under "preferred-citation".
+type: software
+title: >-
+  Scientific-LLM-Tradeoffs: code and data for "Fine-Tuning Locally Deployable Scientific
+  Language Models: Reliability and Resource Tradeoffs"
 authors:
-  - name: "To be added at publication"
+  - given-names: Abdelrahman
+    family-names: Refaie
+    affiliation: >-
+      Department of Civil and Environmental Engineering, University of
+      Houston, Houston, TX, USA
+  - given-names: Mohsen
+    family-names: Afshari
+    affiliation: >-
+      Department of Civil and Environmental Engineering, University of
+      Houston, Houston, TX, USA
+  - given-names: Ahmad
+    family-names: Hassan
+    affiliation: >-
+      John A. Paulson School of Engineering and Applied Sciences, Harvard
+      University, Cambridge, MA, USA
+  - given-names: Prince
+    family-names: Aleta
+    affiliation: >-
+      Department of Civil and Environmental Engineering, University of
+      Houston, Houston, TX, USA
+  - given-names: Sheida
+    family-names: Shakoorian
+    affiliation: >-
+      Department of Civil and Environmental Engineering, University of
+      Houston, Houston, TX, USA
+  - given-names: Mim
+    family-names: Rahimi
+    orcid: "https://orcid.org/0000-0003-4443-6239"
+    affiliation: >-
+      Department of Civil and Environmental Engineering and Materials
+      Science and Engineering Program, University of Houston, Houston, TX,
+      USA
+repository-code: "https://github.com/A-Refaie/Scientific-LLM-Tradeoffs"
+license: MIT
+preferred-citation:
+  type: article
+  status: preprint
+  title: >-
+    Fine-Tuning Locally Deployable Scientific Language Models: Reliability
+    and Resource Tradeoffs
+  authors:
+    - given-names: Abdelrahman
+      family-names: Refaie
+      affiliation: >-
+        Department of Civil and Environmental Engineering, University of
+        Houston, Houston, TX, USA
+    - given-names: Mohsen
+      family-names: Afshari
+      affiliation: >-
+        Department of Civil and Environmental Engineering, University of
+        Houston, Houston, TX, USA
+    - given-names: Ahmad
+      family-names: Hassan
+      affiliation: >-
+        John A. Paulson School of Engineering and Applied Sciences, Harvard
+        University, Cambridge, MA, USA
+    - given-names: Prince
+      family-names: Aleta
+      affiliation: >-
+        Department of Civil and Environmental Engineering, University of
+        Houston, Houston, TX, USA
+    - given-names: Sheida
+      family-names: Shakoorian
+      affiliation: >-
+        Department of Civil and Environmental Engineering, University of
+        Houston, Houston, TX, USA
+    - given-names: Mim
+      family-names: Rahimi
+      orcid: "https://orcid.org/0000-0003-4443-6239"
+      affiliation: >-
+        Department of Civil and Environmental Engineering and Materials
+        Science and Engineering Program, University of Houston, Houston,
+        TX, USA
+  journal: ChemRxiv
+  publisher:
+    name: American Chemical Society
+  doi: 10.26434/chemrxiv.15012130/v1
+  url: "https://doi.org/10.26434/chemrxiv.15012130/v1"
+  date-published: 2026-11-12
+  year: 2026
+  month: 11
