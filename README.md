@@ -11,8 +11,10 @@ retrieval-augmented generation, and estimated the cost, energy, emissions and wa
 Section numbers below refer to the manuscript (Sections 2 and 3) and its Supplementary Information
 (Sections S1 to S14).
 
-**Status:** not yet licensed for reuse (see `LICENSE`); citation details will be added at publication
-(see `CITATION.cff`).
+**Paper:** <authors>, *Fine-Tuning Locally Deployable Scientific Language Models: Reliability and
+Resource Tradeoffs*, https://chemrxiv.org/doi/full/10.26434/chemrxiv.15012130/v1
+
+**License:** the code in this repository is released under the MIT License (see `LICENSE`).
 
 ## How the study was done
 
