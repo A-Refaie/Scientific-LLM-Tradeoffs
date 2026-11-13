@@ -1,0 +1,55 @@
+name,low,mid,high,unit,status,source,quote
+pue,1.04,1.29,1.54,ratio,U,"Table S18, row 'Facility overhead', column 2",1.04 / 1.29 / 1.54
+wue_L_per_ITkWh,0.2,0.91,1.41,L per IT-kWh,U,"Table S18, row 'On-site water use', column 2",0.20 / 0.91 / 1.41
+ewif_L_per_kWh,0.72,1.345,1.97,L per kWh,U,"Table S18, row 'Texas grid water intensity', column 2",0.72 / 1.345 / 1.97 L per kWh
+grid_g_co2e_per_kWh,334.1,334.1,334.1,g CO2e per kWh,U,"Table S18, row 'Grid emission factor', column 2",334.1 g CO2e per kWh
+price_electricity_cluster_usd_per_kWh,0.0658,0.0658,0.0658,USD per kWh,U,"Table S18, row 'Industrial electricity price', column 2",USD 0.0658 per kWh
+price_electricity_workstation_usd_per_kWh,0.1594,0.1594,0.1594,USD per kWh,C,"Table S18, row 'Residential electricity price', column 2",USD 0.1594 per kWh
+rent_l40s_usd_per_gpu_h,0.19,0.79,3.5,USD per GPU-hour,C,"Table S18, row 'L40S rental', column 2",USD 0.19 / 0.79 / 3.50 per GPU-hour
+rent_v100_usd_per_gpu_h,0.14,0.83,2.57,USD per GPU-hour,C,"Table S18, row 'V100 rental', column 2",USD 0.14 / 0.83 / 2.57 per GPU-hour
+power_v100_W,250.0,,300.0,W,A,"Table S18, row 'V100 rated power', column 2",250 W (PCIe) / 300 W (SXM2)
+power_cpu_core_W,4.0,7.5,12.0,W per core,A,"Table S18, row 'CPU power and price', column 2",4 / 7.5 / 12 W per allocated core
+rent_cpu_usd_per_core_h,0.02,0.04,0.08,USD per core-hour,A,"Table S18, row 'CPU power and price', column 2",USD 0.02 / 0.04 / 0.08 per core-hour
+ws_price_usd,900.0,1200.0,1600.0,USD,A,"Table S18, row 'Workstation', column 2","System USD 900 / 1,200 / 1,600"
+ws_life_years,5.0,4.0,3.0,years,A,"Table S18, row 'Workstation', column 2",life 5 / 4 / 3 years
+ws_maintenance_pct_per_year,5.0,5.0,5.0,% of price per year,A,"Table S18, row 'Workstation', column 2",maintenance 5% per year
+ws_idle_power_W,45.0,45.0,45.0,W,A,"Table S18, row 'Workstation', column 2",idle 45 W
+api_energy_disclosed_Wh_per_query,0.24,0.24,0.24,per query,V,"Table S18, row 'Provider-disclosed median prompt', column 2",0.24 Wh and 0.26 mL per query
+api_water_disclosed_mL_per_query,0.26,0.26,0.26,per query,V,"Table S18, row 'Provider-disclosed median prompt', column 2",0.24 Wh and 0.26 mL per query
+us_avg_wue_L_per_ITkWh,0.55,0.55,0.55,see name,V,"Table S18, row 'US-average data-center factors', column 2",WUE 0.550 L per IT-kWh; PUE 1.170; EWIF 3.142 L per kWh
+us_avg_pue,1.17,1.17,1.17,see name,V,"Table S18, row 'US-average data-center factors', column 2",WUE 0.550 L per IT-kWh; PUE 1.170; EWIF 3.142 L per kWh
+us_avg_ewif_L_per_kWh,3.142,3.142,3.142,see name,V,"Table S18, row 'US-average data-center factors', column 2",WUE 0.550 L per IT-kWh; PUE 1.170; EWIF 3.142 L per kWh
+power_l40s_W,350.0,350.0,350.0,W,rated power (SI S6.3),SI paragraph 13,(350 W for the L40S
+n_benchmark_items,8481.0,8481.0,8481.0,items,,SI paragraph 5,"one pass over the 8,481-item benchmark"
+tokens_in,500.0,500.0,500.0,tokens per query,,SI paragraph 11,with 500 input tokens and 32 (terse) or 281 (verbose) output tokens
+tokens_out_terse,32.0,32.0,32.0,tokens per query,,SI paragraph 11,with 500 input tokens and 32 (terse) or 281 (verbose) output tokens
+tokens_out_verbose,281.0,281.0,281.0,tokens per query,,SI paragraph 11,with 500 input tokens and 32 (terse) or 281 (verbose) output tokens
+rag_passages_k,3.0,3.0,3.0,see name,,SI paragraph 26,k = 3 passages of w = 200 words at ρ = 1.5 tokens per word
+rag_words_per_passage,200.0,200.0,200.0,see name,,SI paragraph 26,k = 3 passages of w = 200 words at ρ = 1.5 tokens per word
+rag_tokens_per_word,1.5,1.5,1.5,see name,,SI paragraph 26,k = 3 passages of w = 200 words at ρ = 1.5 tokens per word
+ft_job_time_s,4529.0,,6663.0,s,recorded,SI paragraph 8,"seven array tasks of the benchmark runs (4,529 to 6,663 s)"
+rag_job_time_s,13639.0,,13836.0,s,recorded,SI paragraph 8,"two benchmark jobs (13,639 and 13,836 s)"
+benchmark_job_items,8936.0,,8956.0,items,recorded,SI paragraph 8,"8,936 to 8,956 items"
+ft_time_per_query_reported_s,0.51,,0.75,s,reported (rounded),SI paragraph 8,fine-tuned model (0.51 to 0.75 s)
+ws_slowdown,2.4,,7.1,ratio,analytical estimate,SI paragraph 36,slowdown σ relative to the L40S (2.4 to 7.1
+ws_maintenance_fraction,0.05,0.05,0.05,per year,,SI paragraph 36,maintenance at a fraction m = 0.05
+rag_index_passages,329918.0,329918.0,329918.0,passages,,SI paragraph 49,"The index held 329,918 passages"
+rag_embedding_dim,384.0,384.0,384.0,dimensions,,SI paragraph 49,(384 dimensions)
+rag_index_cores,16.0,16.0,16.0,see name,recorded,SI paragraph 49,"on 16 CPU cores in 2,770 s (8.4 ms per passage)"
+rag_index_build_s,2770.0,2770.0,2770.0,see name,recorded,SI paragraph 49,"on 16 CPU cores in 2,770 s (8.4 ms per passage)"
+rag_embed_ms_per_passage,8.4,8.4,8.4,see name,recorded,SI paragraph 49,"on 16 CPU cores in 2,770 s (8.4 ms per passage)"
+rag_retriever_adaptation_s,24180.0,24180.0,24180.0,s,recorded,SI paragraph 49,"CPU only, 24,180 s)"
+corpus_articles,4983.0,4983.0,4983.0,articles,,SI paragraph 4,"drawn from the 4,983-article corpus"
+accounting_gpu_h_total,7208.0,7208.0,7208.0,GPU-hours,recorded,SI paragraph 7,"Of the 7,208 GPU-hours, 4,235 were on V100 and 2,973 on L40S GPUs"
+accounting_gpu_h_v100,4235.0,4235.0,4235.0,GPU-hours,recorded,SI paragraph 7,"Of the 7,208 GPU-hours, 4,235 were on V100 and 2,973 on L40S GPUs"
+accounting_gpu_h_l40s,2973.0,2973.0,2973.0,GPU-hours,recorded,SI paragraph 7,"Of the 7,208 GPU-hours, 4,235 were on V100 and 2,973 on L40S GPUs"
+accounting_jobs,932.0,932.0,932.0,jobs,recorded,SI paragraph 7,932 jobs of the project were retained
+judge_mean_ft,2.84,2.84,2.84,judge score (1 to 5),reported,SI paragraph 10,"(final checkpoint, mean 2.840), retrieval with the off-the-shelf retriever (3.684), and retrieval with the fine-tuned retriever (3.987)"
+judge_mean_rag_offshelf,3.684,3.684,3.684,judge score (1 to 5),reported,SI paragraph 10,"(final checkpoint, mean 2.840), retrieval with the off-the-shelf retriever (3.684), and retrieval with the fine-tuned retriever (3.987)"
+judge_mean_rag_adapted,3.987,3.987,3.987,judge score (1 to 5),reported,SI paragraph 10,"(final checkpoint, mean 2.840), retrieval with the off-the-shelf retriever (3.684), and retrieval with the fine-tuned retriever (3.987)"
+wilson_z,1.96,1.96,1.96,,,SI paragraph 43,Wilson 95% interval (z = 1.96
+api_co2e_disclosed_g_per_query,0.03,0.03,0.03,g CO2e per query,reported by provider,SI paragraph 24,the only provider-disclosed emission value is 0.03 g CO2e per query
+stated_cost_per_query_ft_usd,0.000164,0.000164,0.000164,USD per query,stated as the values used (rounded),SI paragraph 41,(USD 0.000164 for the fine-tuned model and 0.000340 for retrieval)
+stated_cost_per_query_rag_usd,0.00034,0.00034,0.00034,USD per query,stated as the values used (rounded),SI paragraph 41,(USD 0.000164 for the fine-tuned model and 0.000340 for retrieval)
+llama_8bit_run_gpu_h,39.0,39.0,39.0,GPU-hours,recorded,Section 4.5 paragraph 1,GPU-hours (39.0)
+accounting_gpu_h_not_completed,1596.0,1596.0,1596.0,GPU-hours,,"Table S19, row 'Total', column 7","1,596 GPU-hours"

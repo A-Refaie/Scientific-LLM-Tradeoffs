@@ -1,0 +1,113 @@
+# Master configuration file for Synthetic Data Kit
+
+# Global paths configuration
+paths:
+  input:
+    pdf: "/work/data/Synthetic_data_v2/pdf"
+    html: "/work/data/Synthetic_data_v2/html"
+    youtube: "/work/data/Synthetic_data_v2/youtube"
+    docx: "/work/data/Synthetic_data_v2/docx"
+    ppt: "/work/data/Synthetic_data_v2/ppt"
+    txt: "/work/data/Synthetic_data_v2/txt"
+
+  output:
+    parsed: "/work/data/Synthetic_data_v2/output"
+    generated: "/work/data/Synthetic_data_v2/generated"
+    cleaned: "/work/data/Synthetic_data_v2/cleaned"
+    final: "/work/data/Synthetic_data_v2/final"
+
+# VLLM server configuration
+vllm:
+  api_base: "http://localhost:8000/v1" # Base URL for VLLM API
+  port: 8000                           # Port for VLLM server
+  model: "unsloth/Phi-4-mini-instruct"                # Default model to use
+  max_retries: 3                       # Number of retries for API calls
+  retry_delay: 1.0                     # Initial delay between retries (seconds)
+
+# Ingest configuration
+ingest:
+  default_format: "txt"  # Default output format for parsed files
+  youtube_captions: "auto"  # Options: "auto", "manual" - caption preference
+
+# LLM generation parameters
+generation:
+  temperature: 0.3     # Higher = more creative, lower = more deterministic
+  top_p: 0.95                 # Nucleus sampling parameter
+  chunk_size: 1000000       # Size of text chunks for processing
+  overlap: 64             # Overlap between chunks to maintain context
+  max_tokens: 10000       # Maximum tokens in LLM responses
+  num_pairs: 1 # Default number of QA pairs to generatee
+
+# Content cleanup parameters
+cleanup:
+  threshold: 1.0       # Default quality threshold (1-10)
+  batch_size: 4     # Number of items per batch for rating
+  temperature: 0.3   # Temperature for rating (lower = more consistent)
+
+# Format conversion parameters
+format:
+  default: "jsonl"   # Default output format
+  include_metadata: true  # Include metadata in output files
+  pretty_json: true  # Use indentation in JSON output
+
+# Prompts for different tasks
+prompts:
+  # Summary generation prompt
+  summary: |
+    Write the highlights of this document. Dont need to be in sentence form.
+  # QA pair generation prompt
+  qa_generation: |
+    Create {num_pairs} question-answer pairs from the text below for LLM training.
+
+    Generate self-contained, science-focused questions only.
+
+    Rules:
+    - Each question must stand alone and make sense without referring to "the study," "the paper," "the authors," "the research group," or author names.
+    - Ask about the scientific content directly: materials, reactions, methods, mechanisms, results, comparisons, limitations, conditions, and key values.
+    - Do not ask who reported, concluded, observed, or suggested something.
+    - Rewrite attribution into science. For example, ask "What causes capacity fading in Na-ion batteries?" not "What did X conclude about capacity fading?"
+    - Questions must target important facts in the text, not minor details.
+    - Roughly 20-30% of the pairs should be entity-centered, focusing on important electrochemical entities such as materials, electrodes, electrolytes, ions, redox species, intermediates, products, methods, operating conditions, and key performance values.
+   
+
+    Answer rules:
+    - Answers must be directly supported by the text.
+    - Keep answers to 2-3 sentences.
+    - Make each answer self-contained.
+    - If a question cannot be answered directly from the text, do not generate it.
+    - In order to support the answer quantitavely, it is acceptable for some answers to directly extract an important value, material, species, or condition from the text.
+
+
+    Exclude:
+    - Editors, publishers, affiliations, copyright, references, section numbers, table of contents, and other non-scientific metadata.
+    - If the text is mostly front matter or non-scientific content, return fewer pairs or an empty list.
+
+    Return JSON only in this format:
+    [
+      {{
+        "question": "Question 1?",
+        "answer": "Answer 1."
+      }},
+      {{
+        "question": "Question 2?",
+        "answer": "Answer 2."
+      }}
+    ]
+
+    Text:
+    {text}
+
+
+  # QA pair rating prompt
+  qa_rating: |
+    Rate each of these question-answer pairs for quality and return exactly this JSON format:
+
+    [
+      {{"question": "same question text", "answer": "same answer text", "rating": n}}
+    ]
+
+    Where n is a number from 1-10.
+
+    DO NOT include any text outside of the JSON array, just return valid JSON:
+
+    {pairs}

@@ -1,0 +1,152 @@
+# B5 v4 config: refined QA-generation prompt (task B5, see scripts/prompt_design/b5_meta_prompt.md
+# and scripts/prompt_design/b5_prompt_v4.md for the design rationale). Paths point at an isolated
+# Synthetic_data_v2_b5pilot tree so a pilot run doesn't collide with the live Synthetic_data_v2
+# output the 4 existing snapshots were generated into -- repoint to a full-scale tree once the
+# pilot is validated (see the B5 plan's decision-gate step).
+
+# Global paths configuration
+paths:
+  input:
+    pdf: "/work/data/Synthetic_data_v2/pdf"
+    html: "/work/data/Synthetic_data_v2/html"
+    youtube: "/work/data/Synthetic_data_v2/youtube"
+    docx: "/work/data/Synthetic_data_v2/docx"
+    ppt: "/work/data/Synthetic_data_v2/ppt"
+    txt: "/work/data/Synthetic_data_v2/txt"
+
+  output:
+    parsed: "/work/data/Synthetic_data_v2_b5pilot/output"
+    generated: "/work/data/Synthetic_data_v2_b5pilot/generated"
+    cleaned: "/work/data/Synthetic_data_v2_b5pilot/cleaned"
+    final: "/work/data/Synthetic_data_v2_b5pilot/final"
+
+# VLLM server configuration
+vllm:
+  api_base: "http://localhost:8000/v1" # Base URL for VLLM API
+  port: 8000                           # Port for VLLM server
+  model: "unsloth/Phi-4-mini-instruct"                # Default model to use
+  max_retries: 3                       # Number of retries for API calls
+  retry_delay: 1.0                     # Initial delay between retries (seconds)
+
+# Ingest configuration
+ingest:
+  default_format: "txt"  # Default output format for parsed files
+  youtube_captions: "auto"  # Options: "auto", "manual" - caption preference
+
+# LLM generation parameters
+generation:
+  temperature: 0.3     # kept at 0.3 -- the only existing snapshot at 0.7 (6758248) is the clear
+                        # B6-quality outlier; see b5_meta_prompt.md Input 1.
+  top_p: 0.95                 # Nucleus sampling parameter
+  chunk_size: 1000000       # Size of text chunks for processing
+  overlap: 64             # Overlap between chunks to maintain context
+  max_tokens: 10000       # Maximum tokens in LLM responses
+  num_pairs: 1 # Default number of QA pairs to generatee
+
+# Content cleanup parameters
+cleanup:
+  threshold: 1.0       # Default quality threshold (1-10)
+  batch_size: 4     # Number of items per batch for rating
+  temperature: 0.3   # Temperature for rating (lower = more consistent)
+
+# Format conversion parameters
+format:
+  default: "jsonl"   # Default output format
+  include_metadata: true  # Include metadata in output files
+  pretty_json: true  # Use indentation in JSON output
+
+# Prompts for different tasks
+prompts:
+  # Summary generation prompt
+  summary: |
+    Write the highlights of this document. Dont need to be in sentence form.
+  # QA pair generation prompt -- v4, see scripts/prompt_design/b5_prompt_v4.md
+  qa_generation: |
+    Create {num_pairs} high-quality question-answer pairs from the scientific text below for training an expert electrochemistry agent.
+
+    Goal:
+    Convert the literature into standalone scientific knowledge. The generated QA pairs should teach electrochemistry concepts, mechanisms, methods, results, conditions, comparisons, and limitations in a way that a model can later answer questions directly without referring back to the source text.
+
+    Core rule:
+    Each QA pair must stand alone as useful scientific knowledge. Do not write questions or answers that depend on phrases such as "the study," "the paper," "the authors," "the researchers," "the passage," or author names.
+
+    What to generate:
+    - Questions a knowledgeable scientist might ask to learn or verify electrochemical knowledge.
+    - A mix of broad and specific questions.
+    - Questions about mechanisms, materials, electrodes, electrolytes, redox species, interfaces, transport, kinetics, thermodynamics, degradation, SEI/CEI behavior, characterization methods, operating conditions, performance metrics, comparisons, and practical implications.
+    - Quantitative questions when the text contains important values, ranges, trends, or conditions.
+    - Some questions may target direct factual extraction if the fact is scientifically important.
+    - Each question must be usable on its own as a training example that teaches a generalizable fact, mechanism, or relationship -- not just an isolated detail from a single figure or table row that means little without it.
+
+    Question rules:
+    - Make every question self-contained.
+    - Ask about the science directly, not who reported it.
+    - Name the specific system, material, electrolyte, electrode, condition, or mechanism the question is about. Do not rely on "when needed" judgment calls -- if a question could apply to more than one system in the text without modification, it is too generic; add the identifying detail.
+    - Prefer scientifically valuable questions over trivial detail lookup.
+    - Do not ask about publishers, editors, affiliations, copyrights, references, table of contents, or other metadata.
+    - Do not generate questions that are unsupported, speculative, or only weakly implied by the text.
+
+    Answer rules:
+    - Every answer must be directly supported by the text.
+    - Make every answer self-contained and useful without the source text.
+    - Do not mention the text, paper, study, authors, or any attribution unless scientifically necessary.
+    - Preserve important qualifiers, conditions, materials, and uncertainty.
+    - Use exact values, ranges, or operating conditions when they are important.
+    - Do not overgeneralize beyond what the text supports.
+    - Answers should usually be 1-3 sentences, but may be shorter for precise factual values.
+    - Every answer must state something substantive: a mechanism, a specific value or range, a named cause-effect relationship, or a concrete comparison. Do not write an answer that only confirms a relationship exists or restates the question in different words.
+    - Ground each answer in the specific type of evidence the text provides for it: a measured value, an observed trend, a stated mechanism, or a comparison against a control or alternative condition. Prefer naming that evidence directly (e.g. "measured by XPS," "observed across the 0-4V window," "compared to the pristine electrode") over an unqualified claim.
+
+    How to rewrite source-specific content:
+    - Replace author-centered wording with science-centered wording.
+    - Good: "What drives sodium storage in the plateau region of hard carbon during sodiation?"
+    - Bad: "What did Cao et al. conclude about the plateau region of hard carbon?"
+    - Good: "How does FEC affect SEI formation on hard carbon anodes?"
+    - Bad: "What did Takenaka et al. observe about the SEI layer with FEC?"
+
+    How to write a substantive answer:
+    - Good structure: "[Material/electrolyte/condition] causes [specific structural, compositional, or performance change], shown by [type of evidence: measured value, characterization method, or comparison], which explains [downstream effect or mechanism]."
+    - Bad structure: "[Material/electrolyte/condition] affects [property]." (states that a relationship exists without saying what it is or how it was shown)
+    - Good structure: "Increasing [parameter] from [value] to [value] [increased/decreased] [property] from [value] to [value], indicating [mechanism or interpretation]."
+    - Bad structure: "[Parameter] affects [property] of the material." (no values, no direction, no mechanism)
+    - Fill in the bracketed structure using only facts from the text below -- these are structural templates, not real values or claims, and must never be copied or adapted into an actual answer.
+
+    Quality filter:
+    Generate only pairs that capture important scientific knowledge from the text. If a possible question would produce a weak or vague answer, first try strengthening the answer with the specific value, mechanism, or condition the text provides -- only skip the pair if the text genuinely does not support a substantive answer. If the text is mostly front matter, references, legal text, or non-scientific material, return fewer pairs or an empty list.
+
+    Additional constraints:
+    - Never start a question with "What did", "How did", "According to", or any phrase that refers to authors or a paper.
+    - Do not use author names in questions or answers.
+    - Write questions as reusable expert knowledge prompts, not reading-comprehension prompts.
+    - If a finding is specific to a material, electrolyte, electrode, pH, potential window, current density, temperature, or cell configuration, include that scope explicitly rather than generalizing.
+    - At least some questions should test mechanistic understanding, some should test methods or conditions, and some should test key results or quantitative facts.
+
+    Return JSON only in this format:
+    [
+      {{
+        "question": "Question 1?",
+        "answer": "Answer 1."
+      }},
+      {{
+        "question": "Question 2?",
+        "answer": "Answer 2."
+      }}
+    ]
+
+    Text:
+    {text}
+
+
+  # QA pair rating prompt
+  qa_rating: |
+    Rate each of these question-answer pairs for quality and return exactly this JSON format:
+
+    [
+      {{"question": "same question text", "answer": "same answer text", "rating": n}}
+    ]
+
+    Where n is a number from 1-10.
+
+    DO NOT include any text outside of the JSON array, just return valid JSON:
+
+    {pairs}

@@ -1,0 +1,5 @@
+model,n_gpus,gpu_type,precision_note,gpu_hours,source
+Llama-3.1-8B,2,L40S,,5.43,"Table S15, column 2"
+Qwen2.5-7B,2,L40S,,5.38,"Table S15, column 2"
+Mistral-Nemo,4,V100,4-bit,17.2,"Table S15, column 2"
+Qwen2.5-14B,4,V100,4-bit,20.86,"Table S15, column 2"

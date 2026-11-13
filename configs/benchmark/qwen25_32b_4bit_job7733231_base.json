@@ -1,0 +1,10 @@
+{
+  "model_name": "Qwen/Qwen2.5-32B-Instruct",
+  "model_path": null,
+  "benchmark_file": "/work/data/FT_ready_v2_6787267/qa_benchmark.jsonl",
+  "output_dir": "/work/benchmark_results/FT_ready_v2_6787267/ft__FT_ready_v2_6787267__qwen25_32b_4bit__job7733231__task0__20260720-233143/base",
+  "max_items": 100,
+  "load_in_4bit": true,
+  "load_in_8bit": false,
+  "include_metadata": true
+}

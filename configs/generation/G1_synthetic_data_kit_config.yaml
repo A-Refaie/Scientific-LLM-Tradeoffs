@@ -1,0 +1,127 @@
+# Master configuration file for Synthetic Data Kit
+
+# Global paths configuration
+paths:
+  input:
+    pdf: "/work/data/Synthetic_data_v2/pdf"
+    html: "/work/data/Synthetic_data_v2/html"
+    youtube: "/work/data/Synthetic_data_v2/youtube"
+    docx: "/work/data/Synthetic_data_v2/docx"
+    ppt: "/work/data/Synthetic_data_v2/ppt"
+    txt: "/work/data/Synthetic_data_v2/txt"
+
+  output:
+    parsed: "/work/data/Synthetic_data_v2/output"
+    generated: "/work/data/Synthetic_data_v2/generated"
+    cleaned: "/work/data/Synthetic_data_v2/cleaned"
+    final: "/work/data/Synthetic_data_v2/final"
+
+# VLLM server configuration
+vllm:
+  api_base: "http://localhost:8000/v1" # Base URL for VLLM API
+  port: 8000                           # Port for VLLM server
+  model: "unsloth/Phi-4-mini-instruct"                # Default model to use
+  max_retries: 3                       # Number of retries for API calls
+  retry_delay: 1.0                     # Initial delay between retries (seconds)
+
+# Ingest configuration
+ingest:
+  default_format: "txt"  # Default output format for parsed files
+  youtube_captions: "auto"  # Options: "auto", "manual" - caption preference
+
+# LLM generation parameters
+generation:
+  temperature: 0.7     # Higher = more creative, lower = more deterministic
+  top_p: 0.95                 # Nucleus sampling parameter
+  chunk_size: 1000000       # Size of text chunks for processing
+  overlap: 64             # Overlap between chunks to maintain context
+  max_tokens: 10000       # Maximum tokens in LLM responses
+  num_pairs: 1 # Default number of QA pairs to generatee
+
+# Content cleanup parameters
+cleanup:
+  threshold: 1.0       # Default quality threshold (1-10)
+  batch_size: 4     # Number of items per batch for rating
+  temperature: 0.3   # Temperature for rating (lower = more consistent)
+
+# Format conversion parameters
+format:
+  default: "jsonl"   # Default output format
+  include_metadata: true  # Include metadata in output files
+  pretty_json: true  # Use indentation in JSON output
+
+# Prompts for different tasks
+prompts:
+  # Summary generation prompt
+  summary: |
+    Write the highlights of this document. Dont need to be in sentence form.
+  # QA pair generation prompt
+  qa_generation: |
+    Create {num_pairs} question-answer pairs from the text below for LLM training.
+
+    Your goal is to simulate how a researcher would read and interrogate a scientific article. Generate questions that reflect genuine research interests, not generic textbook prompts.
+
+    What researchers typically ask about:
+    - The main scientific claim or contribution.
+    - What problem the study is trying to solve and why it matters.
+    - The materials, electrodes, electrolytes, catalysts, interfaces, or cell configurations used.
+    - Experimental methods, operating conditions, and characterization techniques.
+    - The key results, trends, and performance metrics.
+    - Mechanistic explanations and causal interpretations.
+    - Comparisons against prior work, controls, baselines, or alternative materials/conditions.
+    - Assumptions, uncertainties, limitations, failure modes, and open questions.
+    - Practical implications, applications, scalability, stability, or reproducibility.
+
+    Question style:
+    - Mix broad and detailed questions.
+    - Write questions the way a researcher might naturally ask them while reading.
+    - Some questions can ask for the central takeaway; others can target specific results, conditions, mechanisms, or caveats.
+    - Prefer analytical questions over definitional ones.
+    - Avoid asking about content that is absent, speculative, or only weakly implied by the text.
+    - Avoid trivial rewording of headings or sentences.
+
+    Answer requirements:
+    - Answers must be strictly grounded in the provided text.
+    - Answers should be 1-3 sentences and self-contained.
+    - Include relevant context such as the system studied, material, method, comparison, or condition when needed.
+    - If the text does not support a confident answer, do not generate that pair.
+
+    Exclusions:
+    - Do NOT ask about editors, publishers, affiliations, copyright, addresses, trademarks, ISBNs, section numbering, or table-of-contents material.
+    - Do NOT generate purely bibliographic or administrative questions.
+    - If the text is mostly front matter, legal text, references, or non-scientific content, return fewer pairs or an empty list.
+
+    Diversity requirements:
+    - Include a mix of question intents such as claim, method, result, comparison, mechanism, limitation, and implication.
+    - Avoid near-duplicate questions.
+    - Roughly 20-30% of the pairs should be entity-centered, focusing on important electrochemical entities such as materials, catalysts, electrodes, electrolytes, ions, redox species, products, intermediates, methods, operating conditions, and key performance values. These questions must target important facts in the text, and the answers must be directly supported by the text. It is acceptable for some answers to simply extract an important value, material, species, or condition from the passage. If the text does not clearly support an entity-focused pair, do not generate one.
+
+    Return JSON only in this format:
+    [
+      {{
+        "question": "Question 1?",
+        "answer": "Answer 1."
+      }},
+      {{
+        "question": "Question 2?",
+        "answer": "Answer 2."
+      }}
+    ]
+
+    Text:
+    {text}
+
+
+  # QA pair rating prompt
+  qa_rating: |
+    Rate each of these question-answer pairs for quality and return exactly this JSON format:
+
+    [
+      {{"question": "same question text", "answer": "same answer text", "rating": n}}
+    ]
+
+    Where n is a number from 1-10.
+
+    DO NOT include any text outside of the JSON array, just return valid JSON:
+
+    {pairs}

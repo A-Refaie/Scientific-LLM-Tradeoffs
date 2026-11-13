@@ -1,0 +1,14 @@
+{
+  "model_name": null,
+  "model_path": "/work/models/ft__FT_ready_v2_6787267__qwen25_14b_default_v2__job8069159__task1__20260813-020728/checkpoint-200",
+  "benchmark_file": "/work/data/FT_ready_v2_6787267/qa_benchmark.jsonl",
+  "output_dir": "/work/benchmark_results/a21_local",
+  "max_items": 100,
+  "max_seq_length": 2048,
+  "eval_max_length": 2048,
+  "max_new_tokens": 128,
+  "load_in_4bit": true,
+  "load_in_8bit": false,
+  "include_metadata": true,
+  "batch_size": 16
+}

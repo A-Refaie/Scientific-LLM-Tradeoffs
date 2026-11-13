@@ -1,0 +1,4 @@
+component,gpu_type,gpu_hours,core_hours,source
+Teacher inference,V100,334.5,,Table S20 row label: Teacher inference (334.5 V100 GPU-hours)
+QA auditing,unspecified,20.3,,Table S20 row label: QA auditing (20.3 GPU-hours)
+Training (fine-tuned model),L40S,5.6,,Table S20 cell: USD 4.4 (5.6 L40S GPU-hours)

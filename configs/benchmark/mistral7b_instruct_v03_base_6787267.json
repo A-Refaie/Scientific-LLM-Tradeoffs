@@ -1,0 +1,13 @@
+{
+  "model_name": "mistralai/Mistral-7B-Instruct-v0.3",
+  "model_path": null,
+  "benchmark_file": "data/FT_ready_v2_6787267/qa_benchmark.jsonl",
+  "output_dir": "Output/local_benchmark_results",
+  "max_items": 100,
+  "max_seq_length": 2048,
+  "eval_max_length": 512,
+  "max_new_tokens": 256,
+  "load_in_4bit": false,
+  "load_in_8bit": true,
+  "include_metadata": true
+}

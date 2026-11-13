@@ -1,0 +1,82 @@
+paths:
+  input:
+    pdf: "/work/data/Synthetic_data_v2/pdf"
+    html: "/work/data/Synthetic_data_v2/html"
+    youtube: "/work/data/Synthetic_data_v2/youtube"
+    docx: "/work/data/Synthetic_data_v2/docx"
+    ppt: "/work/data/Synthetic_data_v2/ppt"
+    txt: "/work/data/Synthetic_data_v2/txt"
+
+  output:
+    parsed: "/work/data/Synthetic_data_v2/output"
+    generated: "/work/data/Synthetic_data_v2/generated"
+    cleaned: "/work/data/Synthetic_data_v2/cleaned"
+    final: "/work/data/Synthetic_data_v2/final"
+
+vllm:
+  api_base: "http://127.0.0.1:8000/v1"
+  port: 8000
+  model: "unsloth/Phi-4-mini-instruct"
+  max_retries: 3
+  retry_delay: 1.0
+
+ingest:
+  default_format: "txt"
+  youtube_captions: "auto"
+
+generation:
+  temperature: 0.7
+  top_p: 0.95
+  chunk_size: 512
+  overlap: 64
+  max_tokens: 256
+  num_pairs: 5
+
+cleanup:
+  threshold: 1.0
+  batch_size: 4
+  temperature: 0.3
+
+format:
+  default: "jsonl"
+  include_metadata: true
+  pretty_json: true
+
+prompts:
+  summary: |
+    Summarize this document in 3-5 sentences, focusing on the main topic and key concepts.
+
+  qa_generation: |
+    Create {num_pairs} question-answer pairs from this text for LLM training.
+
+    Rules:
+    1. Questions must be about important facts in the text
+    2. Answers must be directly supported by the text
+    3. Return JSON format only:
+
+    [
+      {{
+        "question": "Question 1?",
+        "answer": "Answer 1."
+      }},
+      {{
+        "question": "Question 2?",
+        "answer": "Answer 2."
+      }}
+    ]
+
+    Text:
+    {text}
+
+  qa_rating: |
+    Rate each of these question-answer pairs for quality and return exactly this JSON format:
+
+    [
+      {{"question": "same question text", "answer": "same answer text", "rating": n}}
+    ]
+
+    Where n is a number from 1-10.
+
+    DO NOT include any text outside of the JSON array, just return valid JSON:
+
+    {pairs}

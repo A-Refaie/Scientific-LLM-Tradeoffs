@@ -1,0 +1,7 @@
+system,score_threshold,k_accepted,n_judged,reported_pct,reported_wilson_low_pct,reported_wilson_high_pct,source
+Fine-tuned model,3,89,200,44.5,37.8,51.4,Table S23 column 2: 44.5% (37.8–51.4)
+Fine-tuned model,4,50,200,25.0,19.5,31.4,Table S23 column 3: 25.0% (19.5–31.4)
+"Retrieval, off-the-shelf retriever",3,143,200,71.5,64.9,77.3,Table S23 column 2: 71.5% (64.9–77.3)
+"Retrieval, off-the-shelf retriever",4,101,200,50.5,43.6,57.4,Table S23 column 3: 50.5% (43.6–57.4)
+"Retrieval, adapted retriever",3,162,200,81.0,75.0,85.8,Table S23 column 2: 81.0% (75.0–85.8)
+"Retrieval, adapted retriever",4,128,200,64.0,57.1,70.3,Table S23 column 3: 64.0% (57.1–70.3)

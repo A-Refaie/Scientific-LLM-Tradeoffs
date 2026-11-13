@@ -1,0 +1,9 @@
+stage,jobs,gpu_hours,core_hours,not_completed_as_reported,source
+"PDF processing (ingest, chunk, merge; CPU)",40,0.9,94.0,8 jobs,Table S19
+"Teacher inference (QA generation, V100)",160,3576.0,0.0,826 GPU-hours (23%),Table S19
+QA-pair auditing (LLM judge on data),35,114.0,0.0,0,Table S19
+"Training (SFT and CPT, including ablations)",252,2325.0,0.0,695 GPU-hours (30%),Table S19
+Retrieval index and retriever adaptation (CPU),4,0.0,121.0,0,Table S19
+"Evaluation, generation and benchmarks",345,1022.0,0.0,62 GPU-hours,Table S19
+"Evaluation, LLM judge",96,170.0,0.0,14 GPU-hours,Table S19
+Total,932,7208.0,0.0,"1,596 GPU-hours (22.1%)",Table S19

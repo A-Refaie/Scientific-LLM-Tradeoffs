@@ -1,0 +1,18 @@
+# CPU-only environment for the analysis, aggregation and plotting scripts and the smoke test.
+# Versions are taken from requirements-gpu.txt (the environment the experiments ran in)
+# where that file records them. Python 3.12 was used for the experiments (Dockerfile in the
+# source project); this file was tested with the Python version stated in REPRODUCE.md.
+pandas==3.0.1
+numpy==2.2.6
+matplotlib==3.10.8
+PyYAML==6.0.3
+rouge_score==0.1.2
+nltk==3.9.4
+# Imported by scripts but not pinned in requirements-gpu.txt; the versions used for the
+# experiments are not recorded, so these are left unpinned.
+openpyxl
+scipy
+scikit-learn
+datasketch
+# Used only by cost/tools/extract_inputs.py to read the source documents (version tested with it).
+python-docx==1.2.0

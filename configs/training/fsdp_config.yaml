@@ -1,0 +1,54 @@
+# Accelerate FSDP config for large model fine-tuning (>=30B parameters).
+#
+# Usage:
+#   accelerate launch --config_file scripts/fsdp_config.yaml scripts/ft_qa_sft_large.py [args]
+#
+# GPU count: override with --num_processes N at launch time, e.g.:
+#   accelerate launch --config_file scripts/fsdp_config.yaml --num_processes 2 ...
+#
+# CPU offload (for models that don't fit even when sharded):
+#   Set fsdp_offload_params: true — much slower but enables extreme model sizes.
+#
+# FSDP is only used for full-precision (bf16) LoRA runs.
+# QLoRA/8-bit runs use device_map="auto" — launch those with plain python, not accelerate.
+
+compute_environment: LOCAL_MACHINE
+debug: false
+distributed_type: FSDP
+downcast_bf16: 'no'
+
+fsdp_config:
+  # FULL_SHARD: shards weights + gradients + optimizer states across all GPUs.
+  # Best memory reduction; each GPU holds 1/N of the model.
+  fsdp_sharding_strategy: FULL_SHARD
+
+  # SIZE_BASED_WRAP: wraps any submodule with >= min_num_params parameters.
+  # Model-agnostic — works for Llama, Qwen, Mistral, etc. without per-model config.
+  fsdp_auto_wrap_policy: SIZE_BASED_WRAP
+  fsdp_min_num_params: 100000000   # 100M params — wraps individual attention/MLP layers
+
+  fsdp_backward_prefetch_policy: BACKWARD_PRE
+  fsdp_forward_prefetch: false
+
+  # FULL_STATE_DICT: rank 0 gathers the full model for saving checkpoints.
+  # Required for load_best_model_at_end=True and for saving LoRA adapters.
+  fsdp_state_dict_type: FULL_STATE_DICT
+  fsdp_sync_module_states: true
+
+  # Required for PEFT/LoRA compatibility with FSDP.
+  fsdp_use_orig_params: true
+
+  # CPU offload: disable by default; enable for extreme model sizes (120B+).
+  fsdp_offload_params: false
+
+  # Efficient loading: each rank loads only its shard from disk.
+  fsdp_cpu_ram_efficient_loading: true
+
+machine_rank: 0
+main_training_function: main
+mixed_precision: bf16
+num_machines: 1
+num_processes: 4        # default: 4 GPUs; override with --num_processes at launch
+rdzv_backend: static
+same_network: true
+use_cpu: false

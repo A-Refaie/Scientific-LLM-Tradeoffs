@@ -1,0 +1,14 @@
+{
+  "model_name": null,
+  "model_path": "/work/models/ft__FT_ready_v2_6787267__mistral_nemo_12b_default_v2__job8068661__task0__20260813-005613/checkpoint-200",
+  "benchmark_file": "/work/data/FT_ready_v2_6787267/qa_benchmark.jsonl",
+  "output_dir": "/work/benchmark_results/a21_local",
+  "max_items": 100,
+  "max_seq_length": 2048,
+  "eval_max_length": 512,
+  "max_new_tokens": 256,
+  "load_in_4bit": true,
+  "load_in_8bit": false,
+  "include_metadata": true,
+  "batch_size": 16
+}

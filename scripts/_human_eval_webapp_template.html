@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LLM-ECC Human Eval</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f2f4f2;
+  --surface: #ffffff;
+  --surface-2: #e9ede9;
+  --border: #cdd6cf;
+  --ink: #182420;
+  --ink-dim: #4b5850;
+  --accent: #2f7a6c;
+  --accent-ink: #ffffff;
+  --accent-soft: #e2f0ec;
+  --good: #2e7d4f;
+  --good-soft: #e4f2e8;
+  --warn: #a86b1f;
+  --warn-soft: #f6ecdb;
+  --bad: #b1443a;
+  --bad-soft: #fbe8e6;
+  --focus: #1f6f61;
+  --shadow: 0 1px 2px rgba(24,36,32,0.06), 0 6px 20px rgba(24,36,32,0.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121815;
+    --surface: #1a2320;
+    --surface-2: #212b27;
+    --border: #33413b;
+    --ink: #e9efec;
+    --ink-dim: #a8b6ae;
+    --accent: #5fbfa8;
+    --accent-ink: #0c1613;
+    --accent-soft: #1d322c;
+    --good: #6fce93;
+    --good-soft: #1c2f22;
+    --warn: #e0ab5c;
+    --warn-soft: #33291a;
+    --bad: #ea9089;
+    --bad-soft: #33201e;
+    --focus: #7fd3bd;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121815;
+  --surface: #1a2320;
+  --surface-2: #212b27;
+  --border: #33413b;
+  --ink: #e9efec;
+  --ink-dim: #a8b6ae;
+  --accent: #5fbfa8;
+  --accent-ink: #0c1613;
+  --accent-soft: #1d322c;
+  --good: #6fce93;
+  --good-soft: #1c2f22;
+  --warn: #e0ab5c;
+  --warn-soft: #33291a;
+  --bad: #ea9089;
+  --bad-soft: #33201e;
+  --focus: #7fd3bd;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, .ui, button, .tag, .nav, .pill { font-family: "Archivo", "Helvetica Neue", Arial, sans-serif; }
+.mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+a { color: var(--accent); }
+h1 { text-wrap: balance; }
+::selection { background: var(--accent-soft); }
+
+.wrap { max-width: 780px; margin: 0 auto; padding: 0 20px 140px; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.topbar .brand { display: flex; align-items: baseline; gap: 10px; }
+.topbar .brand .mark {
+  width: 10px; height: 10px; border-radius: 2px; background: var(--accent);
+  display: inline-block; transform: rotate(45deg);
+}
+.topbar h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.01em; margin: 0; }
+.topbar .who { font-size: 13px; color: var(--ink-dim); }
+.topbar .who button {
+  background: none; border: none; color: var(--accent); cursor: pointer;
+  font-family: inherit; font-size: 13px; padding: 0; margin-left: 8px; text-decoration: underline;
+}
+
+/* ---------- picker screen ---------- */
+.picker { max-width: 560px; margin: 12vh auto 0; padding: 0 24px; text-align: center; }
+.picker .mark-big {
+  width: 22px; height: 22px; border-radius: 5px; background: var(--accent);
+  margin: 0 auto 22px; transform: rotate(45deg);
+}
+.picker h1 { font-size: 26px; margin: 0 0 8px; }
+.picker p { color: var(--ink-dim); font-size: 15px; margin: 0 0 30px; }
+.rater-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.rater-btn {
+  font-family: "Archivo", sans-serif; font-weight: 600; font-size: 15px;
+  padding: 18px 10px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink); cursor: pointer;
+  box-shadow: var(--shadow); transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.rater-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+/* ---------- section headers ---------- */
+.section-head { padding: 34px 0 6px; }
+.eyebrow {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--accent);
+}
+.section-head h2 { font-size: 22px; margin: 6px 0 6px; }
+.section-head .desc { color: var(--ink-dim); font-size: 14.5px; max-width: 62ch; }
+
+/* ---------- progress ---------- */
+.progress-row { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; }
+.progress-track {
+  flex: 1; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden;
+}
+.progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.25s ease; }
+.progress-label { font-family: "JetBrains Mono", monospace; font-size: 12.5px; color: var(--ink-dim); white-space: nowrap; }
+
+/* ---------- cards ---------- */
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--border);
+  border-radius: 10px; padding: 20px 22px; margin: 16px 0; box-shadow: var(--shadow);
+  transition: border-left-color 0.2s ease;
+}
+.card[data-answered="true"] { border-left-color: var(--good); }
+.card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.card-num { font-family: "JetBrains Mono", monospace; font-size: 12.5px; color: var(--ink-dim); }
+.status-pill {
+  font-family: "Archivo", sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.03em;
+  text-transform: uppercase; padding: 3px 9px; border-radius: 20px;
+  background: var(--surface-2); color: var(--ink-dim);
+}
+.card[data-answered="true"] .status-pill { background: var(--good-soft); color: var(--good); }
+
+.field-label {
+  font-family: "Archivo", sans-serif; font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em;
+  text-transform: uppercase; color: var(--ink-dim); margin: 14px 0 6px;
+}
+.field-label:first-child { margin-top: 0; }
+.text-block { font-size: 15px; line-height: 1.6; }
+.ref-block {
+  background: var(--surface-2); border-radius: 8px; padding: 12px 14px; font-size: 14.5px;
+}
+.answers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 6px; }
+@media (max-width: 640px) { .answers-grid { grid-template-columns: 1fr; } }
+.answer-box {
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; font-size: 14.5px;
+  background: var(--bg);
+}
+.answer-box .tag {
+  display: inline-block; font-size: 11px; font-weight: 700; color: var(--ink-dim);
+  margin-bottom: 6px; letter-spacing: 0.04em;
+}
+
+.slider-wrap { margin: 2px 0 4px; }
+.slider-endpoints {
+  display: flex; justify-content: space-between; font-family: "Archivo", sans-serif;
+  font-size: 11.5px; font-weight: 600; color: var(--ink-dim); margin-bottom: 4px;
+}
+.slider-endpoints .slider-mid { opacity: 0.7; }
+.slider-input {
+  width: 100%; height: 6px; border-radius: 3px; appearance: none; -webkit-appearance: none;
+  background: linear-gradient(to right, var(--accent-soft), var(--surface-2) 50%, var(--accent-soft));
+  outline: none; cursor: pointer;
+}
+.slider-input::-webkit-slider-thumb {
+  appearance: none; -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--surface); box-shadow: var(--shadow); cursor: pointer;
+}
+.slider-input::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%; background: var(--accent);
+  border: 2px solid var(--surface); box-shadow: var(--shadow); cursor: pointer;
+}
+.slider-readout {
+  font-family: "JetBrains Mono", monospace; font-size: 12.5px; color: var(--ink); margin-top: 6px;
+}
+.slider-readout[data-unset="true"] { color: var(--ink-dim); font-style: italic; }
+
+.choice-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice-btn {
+  font-family: "Archivo", sans-serif; font-size: 13.5px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+  padding: 9px 16px; border-radius: 8px; cursor: pointer; transition: all 0.12s ease;
+}
+.choice-btn:hover { border-color: var(--accent); }
+.choice-btn[data-active="true"] {
+  background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
+}
+.choice-btn.small { padding: 8px 13px; min-width: 40px; text-align: center; }
+.tier-btn { flex-direction: column; align-items: flex-start; text-align: left; }
+.tier-btn .tier-name { display: block; }
+.tier-btn .tier-desc { display: block; font-weight: 400; font-size: 11.5px; opacity: 0.75; margin-top: 2px; }
+
+textarea.notes {
+  width: 100%; min-height: 54px; resize: vertical; border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 12px; font-family: "Source Serif 4", serif; font-size: 14px;
+  background: var(--surface); color: var(--ink);
+}
+textarea.notes::placeholder { color: var(--ink-dim); opacity: 0.7; }
+
+/* ---------- source panel (task 2) ---------- */
+.source-panel {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 18px 20px; margin: 14px 0 22px; box-shadow: var(--shadow);
+}
+.source-meta { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.source-meta .mono { font-size: 12px; color: var(--ink-dim); }
+.source-text {
+  max-height: 340px; overflow-y: auto; font-size: 14.5px; line-height: 1.65;
+  white-space: pre-wrap; padding-right: 6px; border-top: 1px solid var(--border); padding-top: 12px;
+}
+.source-text.expanded { max-height: none; }
+.expand-btn {
+  margin-top: 10px; font-family: "Archivo", sans-serif; font-size: 12.5px; font-weight: 600;
+  background: none; border: none; color: var(--accent); cursor: pointer; padding: 0;
+}
+
+/* ---------- footer / download bar ---------- */
+.footer-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+  background: var(--surface); border-top: 1px solid var(--border);
+  box-shadow: 0 -6px 20px rgba(0,0,0,0.06);
+}
+.footer-inner {
+  max-width: 780px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center;
+  justify-content: space-between; gap: 14px; flex-wrap: wrap;
+}
+.footer-stats { display: flex; gap: 18px; font-size: 12.5px; }
+.footer-stats .stat-label { color: var(--ink-dim); }
+.footer-stats .stat-val { font-family: "JetBrains Mono", monospace; font-weight: 500; color: var(--ink); }
+.download-btn {
+  font-family: "Archivo", sans-serif; font-weight: 700; font-size: 13.5px;
+  background: var(--accent); color: var(--accent-ink); border: none;
+  padding: 11px 20px; border-radius: 8px; cursor: pointer;
+}
+.download-btn:hover { filter: brightness(1.06); }
+.download-note { font-size: 12px; color: var(--ink-dim); margin-top: 6px; text-align: right; max-width: 280px; }
+
+/* ---------- export panel ---------- */
+.export-overlay {
+  position: fixed; inset: 0; z-index: 50; background: rgba(10,14,12,0.5);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.export-overlay[hidden] { display: none; }
+.export-panel {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: var(--shadow); max-width: 640px; width: 100%; max-height: 86vh; overflow-y: auto;
+  padding: 24px 26px;
+}
+.export-panel h3 { font-size: 18px; margin: 0 0 6px; }
+.export-panel > p { color: var(--ink-dim); font-size: 14px; margin: 0 0 18px; }
+.export-block { margin-bottom: 18px; }
+.export-block-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.copy-btn {
+  font-family: "Archivo", sans-serif; font-weight: 600; font-size: 12.5px;
+  background: var(--accent-soft); color: var(--accent); border: 1px solid transparent;
+  padding: 6px 12px; border-radius: 7px; cursor: pointer;
+}
+.copy-btn:hover { border-color: var(--accent); }
+textarea.export-text {
+  width: 100%; height: 130px; font-family: "JetBrains Mono", monospace; font-size: 12px;
+  border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+  background: var(--surface-2); color: var(--ink); resize: vertical;
+}
+.export-close {
+  width: 100%; margin-top: 6px; font-family: "Archivo", sans-serif; font-weight: 600; font-size: 13.5px;
+  background: none; border: 1px solid var(--border); color: var(--ink); padding: 10px; border-radius: 8px;
+  cursor: pointer;
+}
+.toast {
+  position: fixed; bottom: 84px; right: 20px; z-index: 40;
+  background: var(--ink); color: var(--bg); font-family: "Archivo", sans-serif; font-size: 13px;
+  padding: 10px 16px; border-radius: 8px; box-shadow: var(--shadow);
+  opacity: 0; transform: translateY(6px); transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+.intro-box {
+  background: var(--accent-soft); border-radius: 10px; padding: 16px 18px; font-size: 14px;
+  color: var(--ink); margin: 18px 0;
+}
+.intro-box a { font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="picker-screen" class="picker" hidden>
+  <div class="mark-big"></div>
+  <h1>Human-eval check-in</h1>
+  <p>Which rater are you? Use your assigned number, or the personal link you were sent.</p>
+  <div class="rater-grid" id="rater-grid"></div>
+</div>
+
+<div id="app-screen" hidden>
+  <div class="topbar">
+    <div class="brand"><span class="mark"></span><h1>A13 human eval</h1></div>
+    <div class="who">Rater <span id="who-num" class="mono"></span><button id="switch-rater">switch</button></div>
+  </div>
+
+  <div class="wrap">
+    <div class="intro-box" id="intro-box"></div>
+
+    <div class="section-head">
+      <div class="eyebrow">Task 1</div>
+      <h2>Which answer is better?</h2>
+      <div class="desc">Two AI models answered the same question. You don't know which is which &mdash; judge on accuracy and completeness against the reference, not length or style.</div>
+      <div class="progress-row">
+        <div class="progress-track"><div class="progress-fill" id="t1-fill" style="width:0%"></div></div>
+        <div class="progress-label"><span id="t1-count">0</span>/<span id="t1-total">0</span> rated</div>
+      </div>
+    </div>
+    <div id="t1-items"></div>
+
+    <div class="section-head">
+      <div class="eyebrow">Task 2</div>
+      <h2>Is this a good training example?</h2>
+      <div class="desc">Read the source text once, then judge whether each generated question/answer pair is actually well-supported by it.</div>
+    </div>
+    <div id="t2-source"></div>
+    <div class="progress-row">
+      <div class="progress-track"><div class="progress-fill" id="t2-fill" style="width:0%"></div></div>
+      <div class="progress-label"><span id="t2-count">0</span>/<span id="t2-total">0</span> rated</div>
+    </div>
+    <div id="t2-items"></div>
+  </div>
+
+  <div class="footer-bar">
+    <div class="footer-inner">
+      <div class="footer-stats">
+        <div><span class="stat-label">Task 1 </span><span class="stat-val" id="foot-t1">0/0</span></div>
+        <div><span class="stat-label">Task 2 </span><span class="stat-val" id="foot-t2">0/0</span></div>
+      </div>
+      <div>
+        <button class="download-btn" id="download-btn">Get my responses</button>
+        <div class="download-note">Opens text to copy and send back.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="export-overlay" id="export-overlay" hidden>
+  <div class="export-panel">
+    <h3>Your responses</h3>
+    <p>Select all the text in each box (or click Copy), then paste it into an email, doc, or a plain text file, and send it back the way you were asked to.</p>
+    <div class="export-block">
+      <div class="export-block-head"><span class="field-label" style="margin:0">Task 1 responses</span>
+        <button class="copy-btn" data-copy-target="export-t1">Copy</button></div>
+      <textarea class="export-text mono" id="export-t1" readonly onclick="this.select()"></textarea>
+    </div>
+    <div class="export-block">
+      <div class="export-block-head"><span class="field-label" style="margin:0">Task 2 responses</span>
+        <button class="copy-btn" data-copy-target="export-t2">Copy</button></div>
+      <textarea class="export-text mono" id="export-t2" readonly onclick="this.select()"></textarea>
+    </div>
+    <button class="export-close" id="export-close">Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script id="RATER_DATA" type="application/json">__DATA_JSON__</script>
+<script>
+(function () {
+  "use strict";
+  var DATA = JSON.parse(document.getElementById("RATER_DATA").textContent);
+  var N_RATERS = DATA.n_raters;
+  var TIERS = [
+    { key: "CORE_TRAIN", desc: "Excellent, strong example" },
+    { key: "TRAIN_OK", desc: "Solid, fine to include" },
+    { key: "LOW_PRIORITY", desc: "Okay, weak/generic" },
+    { key: "REVIEW_OR_DROP", desc: "Real problems" },
+    { key: "DROP", desc: "Bad, wrong or unsupported" }
+  ];
+
+  var currentRater = null;
+  var state = null; // { domain1: {sample_id: {...}}, domain2: {sample_id: {...}} }
+
+  function storageKey(r) { return "a13_human_eval_v1_r" + r; }
+
+  function loadState(r) {
+    try {
+      var raw = localStorage.getItem(storageKey(r));
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return { domain1: {}, domain2: {} };
+  }
+  function saveState() {
+    try { localStorage.setItem(storageKey(currentRater), JSON.stringify(state)); } catch (e) {}
+  }
+
+  function escCsv(v) {
+    v = (v === undefined || v === null) ? "" : String(v);
+    if (/[",\n]/.test(v)) return '"' + v.replace(/"/g, '""') + '"';
+    return v;
+  }
+
+  function toast(msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove("show"); }, 3200);
+  }
+
+  /* ---------- picker ---------- */
+  function renderPicker() {
+    var grid = document.getElementById("rater-grid");
+    grid.innerHTML = "";
+    for (var i = 1; i <= N_RATERS; i++) {
+      (function (n) {
+        var b = document.createElement("button");
+        b.className = "rater-btn";
+        b.textContent = "Rater " + n;
+        b.onclick = function () { location.hash = "r=" + n; boot(); };
+        grid.appendChild(b);
+      })(i);
+    }
+    document.getElementById("picker-screen").hidden = false;
+    document.getElementById("app-screen").hidden = true;
+  }
+
+  /* ---------- task 1 ---------- */
+  function d1Answer(sampleId) { return state.domain1[sampleId] || {}; }
+  function setD1(sampleId, patch) {
+    state.domain1[sampleId] = Object.assign({}, d1Answer(sampleId), patch);
+    saveState();
+    renderT1Progress();
+    markCardStatus('[data-t1-card="' + sampleId + '"]', isD1Done(d1Answer(sampleId)));
+  }
+  function isD1Done(a) { return !!(a && a.preferred_answer); }
+
+  function renderT1Progress() {
+    var items = DATA.domain1[currentRater];
+    var done = items.filter(function (it) { return isD1Done(d1Answer(it.sample_id)); }).length;
+    document.getElementById("t1-count").textContent = done;
+    document.getElementById("t1-total").textContent = items.length;
+    document.getElementById("t1-fill").style.width = (items.length ? (100 * done / items.length) : 0) + "%";
+    document.getElementById("foot-t1").textContent = done + "/" + items.length;
+  }
+
+  function renderT1() {
+    var items = DATA.domain1[currentRater];
+    var wrap = document.getElementById("t1-items");
+    wrap.innerHTML = "";
+    items.forEach(function (it, idx) {
+      var a = d1Answer(it.sample_id);
+      var card = document.createElement("div");
+      card.className = "card";
+      card.dataset.t1Card = it.sample_id;
+      card.dataset.answered = isD1Done(a);
+
+      var head = document.createElement("div");
+      head.className = "card-head";
+      head.innerHTML = '<span class="card-num">Item ' + (idx + 1) + ' of ' + items.length + '</span>' +
+        '<span class="status-pill">' + (isD1Done(a) ? "Rated" : "Not rated") + '</span>';
+      card.appendChild(head);
+
+      addField(card, "Question", it.question, "text-block");
+      addField(card, "Reference answer", it.reference, "text-block ref-block");
+
+      var lbl = document.createElement("div");
+      lbl.className = "field-label"; lbl.textContent = "Candidate answers";
+      card.appendChild(lbl);
+      var grid = document.createElement("div");
+      grid.className = "answers-grid";
+      grid.innerHTML =
+        '<div class="answer-box"><span class="tag">Answer A</span>' + escHtml(it.answer_a) + '</div>' +
+        '<div class="answer-box"><span class="tag">Answer B</span>' + escHtml(it.answer_b) + '</div>';
+      card.appendChild(grid);
+
+      [
+        ["relevance_pref", "Relevance — which answer better addresses the question asked?"],
+        ["accuracy_pref", "Accuracy — which answer is more factually correct?"],
+        ["completeness_pref", "Completeness — which answer more fully covers the reference?"],
+        ["preferred_answer", "Overall preference"],
+      ].forEach(function (spec) {
+        var field = spec[0], label = spec[1];
+        addSlider(card, label, "Strongly A (10)", "Strongly B (0)", a[field],
+          function (val) { var patch = {}; patch[field] = val; setD1(it.sample_id, patch); });
+      });
+
+      addChoiceRow(card, "Confidence — 1 = not confident, this was a tough call; 5 = very confident, this was clear-cut", ["1", "2", "3", "4", "5"], a.confidence_1_5 ? String(a.confidence_1_5) : null,
+        function (val) { setD1(it.sample_id, { confidence_1_5: val }); }, null, true);
+
+      addNotes(card, a.notes, function (val) { setD1(it.sample_id, { notes: val }); });
+
+      wrap.appendChild(card);
+    });
+    renderT1Progress();
+  }
+
+  /* ---------- task 2 ---------- */
+  function d2Answer(sampleId) { return state.domain2[sampleId] || {}; }
+  function setD2(sampleId, patch) {
+    state.domain2[sampleId] = Object.assign({}, d2Answer(sampleId), patch);
+    saveState();
+    renderT2Progress();
+    markCardStatus('[data-t2-card="' + sampleId + '"]', isD2Done(d2Answer(sampleId)));
+  }
+  function markCardStatus(selector, done) {
+    var card = document.querySelector(selector);
+    if (!card) return;
+    card.dataset.answered = done;
+    var pill = card.querySelector(".status-pill");
+    if (pill) pill.textContent = done ? "Rated" : "Not rated";
+  }
+  function isD2Done(a) { return !!(a && a.decision_tier); }
+
+  function renderT2Progress() {
+    var chunk = DATA.domain2[currentRater];
+    var items = chunk.items;
+    var done = items.filter(function (it) { return isD2Done(d2Answer(it.sample_id)); }).length;
+    document.getElementById("t2-count").textContent = done;
+    document.getElementById("t2-total").textContent = items.length;
+    document.getElementById("t2-fill").style.width = (items.length ? (100 * done / items.length) : 0) + "%";
+    document.getElementById("foot-t2").textContent = done + "/" + items.length;
+  }
+
+  function renderT2() {
+    var chunk = DATA.domain2[currentRater];
+    var srcWrap = document.getElementById("t2-source");
+    var wc = chunk.chunk_text.trim().split(/\s+/).length;
+    srcWrap.innerHTML =
+      '<div class="source-panel">' +
+        '<div class="source-meta"><span class="field-label" style="margin:0">Source text</span>' +
+        '<span class="mono">' + chunk.chunk_id + ' &middot; ~' + wc + ' words</span></div>' +
+        '<div class="source-text" id="source-text">' + escHtml(chunk.chunk_text) + '</div>' +
+        '<button class="expand-btn" id="expand-btn">Expand full text</button>' +
+      '</div>';
+    document.getElementById("expand-btn").onclick = function () {
+      var el = document.getElementById("source-text");
+      var expanded = el.classList.toggle("expanded");
+      this.textContent = expanded ? "Collapse text" : "Expand full text";
+    };
+
+    var wrap = document.getElementById("t2-items");
+    wrap.innerHTML = "";
+    chunk.items.forEach(function (it, idx) {
+      var a = d2Answer(it.sample_id);
+      var card = document.createElement("div");
+      card.className = "card";
+      card.dataset.t2Card = it.sample_id;
+      card.dataset.answered = isD2Done(a);
+
+      var head = document.createElement("div");
+      head.className = "card-head";
+      head.innerHTML = '<span class="card-num">Pair ' + (idx + 1) + ' of ' + chunk.items.length + '</span>' +
+        '<span class="status-pill">' + (isD2Done(a) ? "Rated" : "Not rated") + '</span>';
+      card.appendChild(head);
+
+      addField(card, "Question", it.question, "text-block");
+      addField(card, "Answer", it.answer, "text-block ref-block");
+
+      [
+        ["question_specificity_1_5", "Question specificity (1 = vague/generic, 5 = precise)"],
+        ["answer_specificity_1_5", "Answer specificity (1 = vague/generic, 5 = precise)"],
+        ["technical_correctness_1_5", "Technical correctness (1 = wrong, 5 = correct)"],
+        ["electrochem_relevance_1_5", "Electrochemistry relevance (1 = off-topic, 5 = squarely on-topic)"],
+      ].forEach(function (spec) {
+        var field = spec[0], label = spec[1];
+        addChoiceRow(card, label, ["1", "2", "3", "4", "5"], a[field] ? String(a[field]) : null,
+          function (val) { var patch = {}; patch[field] = val; setD2(it.sample_id, patch); }, null, true);
+      });
+
+      addChoiceRow(card, "Overall quality (1 = bad, 5 = excellent)", ["1", "2", "3", "4", "5"],
+        a.overall_quality_1_5 ? String(a.overall_quality_1_5) : null,
+        function (val) { setD2(it.sample_id, { overall_quality_1_5: val }); }, null, true);
+
+      var lbl = document.createElement("div");
+      lbl.className = "field-label"; lbl.textContent = "Decision tier";
+      card.appendChild(lbl);
+      var row = document.createElement("div");
+      row.className = "choice-row";
+      TIERS.forEach(function (t) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "choice-btn tier-btn";
+        b.dataset.active = a.decision_tier === t.key;
+        b.innerHTML = '<span class="tier-name">' + t.key + '</span><span class="tier-desc">' + t.desc + '</span>';
+        b.onclick = function () {
+          setD2(it.sample_id, { decision_tier: t.key });
+          Array.prototype.forEach.call(row.children, function (c) { c.dataset.active = "false"; });
+          b.dataset.active = "true";
+        };
+        row.appendChild(b);
+      });
+      card.appendChild(row);
+
+      addChoiceRow(card, "Confidence — 1 = not confident, this was a tough call; 5 = very confident, this was clear-cut", ["1", "2", "3", "4", "5"], a.confidence_1_5 ? String(a.confidence_1_5) : null,
+        function (val) { setD2(it.sample_id, { confidence_1_5: val }); }, null, true);
+
+      addNotes(card, a.notes, function (val) { setD2(it.sample_id, { notes: val }); });
+
+      wrap.appendChild(card);
+    });
+    renderT2Progress();
+  }
+
+  /* ---------- shared field helpers ---------- */
+  function escHtml(s) {
+    return String(s === undefined || s === null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function addField(card, label, text, cls) {
+    var l = document.createElement("div"); l.className = "field-label"; l.textContent = label;
+    var d = document.createElement("div"); d.className = cls; d.innerHTML = escHtml(text).replace(/\n/g, "<br>");
+    card.appendChild(l); card.appendChild(d);
+  }
+  function addNotes(card, value, onChange) {
+    var l = document.createElement("div"); l.className = "field-label"; l.textContent = "Notes (optional)";
+    var t = document.createElement("textarea");
+    t.className = "notes"; t.placeholder = "Anything worth flagging…"; t.value = value || "";
+    t.addEventListener("input", function () { onChange(t.value); });
+    card.appendChild(l); card.appendChild(t);
+  }
+  function addSlider(card, label, leftLabel, rightLabel, value, onChange) {
+    // The stored/displayed value follows the ENDPOINT LABELS (leftLabel's number on
+    // the left, rightLabel's number on the right - e.g. "Strongly A (10)" left,
+    // "Strongly B (0)" right). A plain <input type="range"> always renders its `min`
+    // physically on the left and `max` on the right regardless of which number is
+    // bigger, so the raw DOM value is the MIRROR of that: raw 0 sits at the physical
+    // left (where the displayed value is 10) and raw 10 sits at the physical right
+    // (where the displayed value is 0). Convert with displayValue = 10 - rawValue in
+    // both directions so a left-drag genuinely yields a high "prefer A" value.
+    var l = document.createElement("div"); l.className = "field-label"; l.textContent = label;
+    var wrap = document.createElement("div"); wrap.className = "slider-wrap";
+    var endpoints = document.createElement("div"); endpoints.className = "slider-endpoints";
+    endpoints.innerHTML = '<span>' + leftLabel + '</span><span class="slider-mid">Tie</span><span>' + rightLabel + '</span>';
+    var input = document.createElement("input");
+    input.type = "range"; input.min = "0"; input.max = "10"; input.step = "1";
+    input.className = "slider-input";
+    var displayVal = value ? parseInt(value, 10) : 5;
+    input.value = String(10 - displayVal);
+    var readout = document.createElement("div");
+    readout.className = "slider-readout";
+    readout.textContent = value ? ("Your rating: " + value + "/10") : "Not yet rated — move the slider";
+    if (!value) readout.dataset.unset = "true";
+    input.addEventListener("input", function () {
+      var shown = 10 - parseInt(input.value, 10);
+      onChange(String(shown));
+      readout.textContent = "Your rating: " + shown + "/10";
+      readout.dataset.unset = "false";
+    });
+    wrap.appendChild(endpoints);
+    wrap.appendChild(input);
+    wrap.appendChild(readout);
+    card.appendChild(l); card.appendChild(wrap);
+  }
+  function addChoiceRow(card, label, values, activeVal, onPick, altLabels, small) {
+    var l = document.createElement("div"); l.className = "field-label"; l.textContent = label;
+    var row = document.createElement("div"); row.className = "choice-row";
+    values.forEach(function (v, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "choice-btn" + (small ? " small" : "");
+      b.textContent = altLabels ? altLabels[i] : v;
+      b.dataset.active = activeVal === v;
+      b.onclick = function () {
+        onPick(v);
+        Array.prototype.forEach.call(row.children, function (c) { c.dataset.active = "false"; });
+        b.dataset.active = "true";
+      };
+      row.appendChild(b);
+    });
+    card.appendChild(l); card.appendChild(row);
+  }
+  /* ---------- downloads ---------- */
+  var D1_FIELDS = ["relevance_pref", "accuracy_pref", "completeness_pref", "preferred_answer", "confidence_1_5", "notes"];
+  var D2_FIELDS = ["question_specificity_1_5", "answer_specificity_1_5", "technical_correctness_1_5",
+    "electrochem_relevance_1_5", "overall_quality_1_5", "decision_tier", "confidence_1_5", "notes"];
+
+  function buildD1Csv() {
+    var rows = ["sample_id," + D1_FIELDS.join(",")];
+    DATA.domain1[currentRater].forEach(function (it) {
+      var a = d1Answer(it.sample_id);
+      rows.push([it.sample_id].concat(D1_FIELDS.map(function (f) { return a[f] || ""; })).map(escCsv).join(","));
+    });
+    return rows.join("\n");
+  }
+  function buildD2Csv() {
+    var rows = ["sample_id,chunk_id," + D2_FIELDS.join(",")];
+    var chunk = DATA.domain2[currentRater];
+    chunk.items.forEach(function (it) {
+      var a = d2Answer(it.sample_id);
+      rows.push([it.sample_id, chunk.chunk_id].concat(D2_FIELDS.map(function (f) { return a[f] || ""; })).map(escCsv).join(","));
+    });
+    return rows.join("\n");
+  }
+  /* ---------- export panel (copy-to-clipboard, no file download) ---------- */
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text)
+        .then(function () { toast("Copied."); })
+        .catch(function () { toast(legacyCopy(text) ? "Copied." : "Couldn't auto-copy — select the text and copy manually."); });
+    } else {
+      toast(legacyCopy(text) ? "Copied." : "Couldn't auto-copy — select the text and copy manually.");
+    }
+  }
+
+  function openExportPanel() {
+    document.getElementById("export-t1").value = buildD1Csv();
+    document.getElementById("export-t2").value = buildD2Csv();
+    document.getElementById("export-overlay").hidden = false;
+  }
+  document.querySelectorAll(".copy-btn").forEach(function (btn) {
+    btn.onclick = function () {
+      var ta = document.getElementById(btn.dataset.copyTarget);
+      ta.select();
+      copyText(ta.value);
+    };
+  });
+  document.getElementById("export-close").onclick = function () {
+    document.getElementById("export-overlay").hidden = true;
+  };
+  document.getElementById("export-overlay").addEventListener("click", function (e) {
+    if (e.target === this) this.hidden = true;
+  });
+
+  /* ---------- boot ---------- */
+  function boot() {
+    var m = /r=(\d+)/.exec(location.hash);
+    if (!m) { renderPicker(); return; }
+    var r = parseInt(m[1], 10);
+    if (!(r >= 1 && r <= N_RATERS)) { renderPicker(); return; }
+
+    currentRater = r;
+    state = loadState(r);
+    document.getElementById("picker-screen").hidden = true;
+    document.getElementById("app-screen").hidden = false;
+    document.getElementById("who-num").textContent = r;
+    document.getElementById("intro-box").innerHTML =
+      "You're rater <strong>" + r + "</strong>. Work through Task 1, then Task 2 below — about 110–120 minutes total. " +
+      "Your answers save automatically in this browser as you go. When you're done (or need to stop), click " +
+      "<strong>Get my responses</strong> at the bottom to copy your answers and send them back.";
+    renderT1();
+    renderT2();
+  }
+
+  document.getElementById("switch-rater").onclick = function () {
+    location.hash = ""; currentRater = null; renderPicker();
+  };
+  document.getElementById("download-btn").onclick = openExportPanel;
+  window.addEventListener("hashchange", boot);
+  boot();
+})();
+</script>
+</body>
+</html>

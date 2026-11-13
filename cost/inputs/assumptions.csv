@@ -1,0 +1,12 @@
+name,low,mid,high,unit,kind,basis
+power_v100_W,250,275,300,W,midpoint,SI Table S18 and S6.3 give 250 W (low) and 300 W (high) only; mid = (250 + 300)/2
+rebuild_pdf_core_h,42.5,42.5,42.5,core-hours,back-solved,Table S20 'PDF processing' = USD 1.7 at the midpoint CPU rate USD 0.04 per core-hour; treated as CPU work (the full-project PDF stage in Table S19 is mostly CPU)
+rebuild_validation_ft_l40s_gpu_h,3.037974684,3.037974684,3.037974684,GPU-hours,back-solved,Table S20 'One validation pass' (Fine-tuned) = USD 2.4 at the midpoint L40S rate USD 0.79; benchmark and judge jobs ran on L40S GPUs
+rebuild_validation_rag_l40s_gpu_h,4.936708861,4.936708861,4.936708861,GPU-hours,back-solved,"Table S20 'One validation pass' (Retrieval, off-the-shelf) = USD 3.9 at the midpoint L40S rate USD 0.79; benchmark and judge jobs ran on L40S GPUs"
+rebuild_audit_gpu_is_l40s,1,1,1,flag,device,Table S20 gives 20.3 QA-auditing GPU-hours without a GPU type; L40S is used because 20.3 x 0.79 = 16.04 matches the stated USD 16.0
+retriever_adaptation_cores,16,16,16,cores,device,"SI S6.7 states the retriever adaptation time (CPU only) but not its cores; the 16 cores of the index build are used, which gives the stated USD 4.3 at the midpoint CPU rate"
+api_energy_Wh_per_query_terse,0.2405376724,,0.4197618205,Wh per query,back-solved,Table S16 energy 2.04–3.56 kWh per pass divided by 8481 queries; the SI does not document how its energy anchors were scaled to this project's token counts
+api_energy_Wh_per_query_verbose,1.792241481,,2.499705223,Wh per query,back-solved,Table S16 energy 15.2–21.2 kWh per pass divided by 8481 queries; the SI does not document how its energy anchors were scaled to this project's token counts
+api_energy_Wh_per_query_rag_context,0.4244782455,,1.792241481,Wh per query,back-solved,Table S16 energy 3.6–15.2 kWh per pass divided by 8481 queries; the SI does not document how its energy anchors were scaled to this project's token counts
+ws_active_power_W,250.7630047,250.7630047,250.7630047,W,back-solved,"Not stated in the SI. Mean of the values implied by the four workstation energies of Table S16 (251.8, 250.2, 250.9, 250.2 W) with the fast time per query and slowdown 2.4 (low) and the slow time and slowdown 7.1 (high)"
+ws_busy_s_per_query_mid,,3.153488372,,s per query,back-solved,"Table S22: '129,000 (113 busy hours per year)' -> 113 h x 3600 / 129,000 queries; the SI does not state the midpoint time per query or slowdown used for the workstation"
