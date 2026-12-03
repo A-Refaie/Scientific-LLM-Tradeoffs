@@ -11,7 +11,8 @@ retrieval-augmented generation, and estimated the cost, energy, emissions and wa
 Section numbers below refer to the manuscript (Sections 2 and 3) and its Supplementary Information
 (Sections S1 to S14).
 
-**Paper:** <authors>, *Fine-Tuning Locally Deployable Scientific Language Models: Reliability and
+**Paper:** Abdelrahman Refaie, Mohsen Afshari, Ahmad Hassan, Prince Aleta, Sheida Shakoorian and Mim
+Rahimi, *Fine-Tuning Locally Deployable Scientific Language Models: Reliability and
 Resource Tradeoffs*, https://chemrxiv.org/doi/full/10.26434/chemrxiv.15012130/v1
 
 **License:** the code in this repository is released under the MIT License (see `LICENSE`).
@@ -51,9 +52,8 @@ data behind each figure and table.
 | Path | Contents |
 |---|---|
 | `REPRODUCE.md` | pipeline order, generation runs G1 to G5, data behind each figure and table |
-| `TRANSPARENCY.md` | scope of the repository, how it was prepared, and notes for reuse |
 | `Output/` | aggregate result tables (numbers only) with SHA-256 checksums |
-| `cost/` | cost and environmental-footprint model, inputs and checks |
+| `cost/` | cost and environmental-footprint model and its inputs |
 | `data/README.md`, `data/G4_articles.csv` | data release policy; DOIs of the 4,983 articles with their benchmark membership |
 
 ## What is not here

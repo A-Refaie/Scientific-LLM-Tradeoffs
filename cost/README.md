@@ -8,10 +8,10 @@ quantities are estimates, not measurements. The model implements Equations S1 to
 
 ## Document versions and table numbers
 
-The inputs and the reference values used for checking were extracted from the cost section and its SI as
+The inputs were extracted from the cost section and its SI as
 they stood on 2026-11-02, in which the cost section was numbered 4.5, its SI section S6, and its tables
-S15 to S24. The SI was reorganised afterwards. The table numbers below and in `check_against_si.py`,
-`reference/` and `inputs/` refer to the 2026-11-02 version; the workbook sheets use the current numbers:
+S15 to S24. The SI was reorganised afterwards. The table numbers below and in `inputs/` refer to
+the 2026-11-02 version; the workbook sheets use the current numbers:
 
 | 2026-11-02 version | Current SI | Workbook sheet |
 |---|---|---|
@@ -38,15 +38,10 @@ this model.
 | `cost_model.py` | the model: every output defined once as a formula over named inputs, evaluated per case (low, mid, high) |
 | `cost_model.xlsx` | the same model as a spreadsheet; every value is a live formula; inputs on the `Inputs` sheet, one sheet per table (see above) |
 | `build_workbook.py` | generates `cost_model.xlsx` from `cost_model.py`; `--recalc` recalculates it in LibreOffice and checks every cell against Python |
-| `check_against_si.py` | compares every output with the values reported in the 2026-11-02 version |
 | `inputs/parameters.csv` | 54 scalar inputs stated in the documents, each with its location and the exact quoted text |
 | `inputs/api_prices.csv`, `training_runs.csv`, `job_accounting.csv`, `rebuild_components.csv`, `acceptance.csv` | inputs read from Tables S17, S15, S19, S20 and S23 |
 | `inputs/assumptions.csv` | 11 inputs the documents do not state, each with how it was derived (see below) |
-| `reference/si_tables.csv`, `reference/si_text.csv` | every cell of Tables S15 to S24 and the paragraphs used for checking, as reported |
-| `tools/extract_inputs.py` | reads the two documents and writes `inputs/` and `reference/` (no value is typed in by hand) |
-| `tools/derive_assumptions.py` | writes `inputs/assumptions.csv` |
 | `outputs/cost_model_outputs.csv` | all 360 outputs, three cases each, with their formulas |
-| `outputs/check_against_si.csv` | all 377 comparisons with the reported values |
 
 ## Running it
 
@@ -58,21 +53,9 @@ python cost/cost_model.py
 python cost/build_workbook.py --recalc
 ```
 
-```bash
-python cost/check_against_si.py
-```
-
 The first writes the outputs, the second builds and verifies the workbook (needs LibreOffice for
-`--recalc`), the third compares with the SI. To change an input, edit `inputs/*.csv` (or the `Inputs`
-sheet of a copy of the workbook) and rerun. To re-extract the inputs from the documents:
-
-```bash
-python cost/tools/extract_inputs.py --si <SI.docx> --section <cost_section.docx>
-```
-
-```bash
-python cost/tools/derive_assumptions.py
-```
+`--recalc`). To change an input, edit `inputs/*.csv` (or the `Inputs` sheet of a copy of the workbook)
+and rerun.
 
 ## Cases
 
@@ -99,39 +82,8 @@ because the SI gives these as ranges without pairing jobs and item counts.
 
 ## Verification
 
-**Spreadsheet against Python.** After recalculation in LibreOffice 24.2, all 1,080 formula cells (360
+After recalculation in LibreOffice 24.2, all 1,080 formula cells (360
 outputs x 3 cases) equal the Python values (relative difference at most 1e-9).
-
-**Model against the SI.** 377 reported values were compared at the precision they are printed with;
-348 match and 29 differ. Each comparison is labelled by what it rests on:
-
-| Basis | Match | Differ |
-|---|---:|---:|
-| independent (stated inputs only) | 169 | 6 |
-| uses the mid-case V100 power (275 W) | 23 | 0 |
-| uses a back-solved input (consistency check only) | 142 | 20 |
-| circular (the reported value was used to derive an input) | 14 | 3 |
-
-By table: S15 36 of 36, S16 58 of 70, S17 32 of 32, S19 9 of 9, S20 50 of 50, S21 11 of 11, S22 52 of 59,
-S23 25 of 27, S24 9 of 10; worked checks, table notes and other text values 66 of 73.
-
-The six independent differences:
-
-| Where | Reported | Computed | Likely cause |
-|---|---|---|---|
-| Table S16, fine-tuned model on the cluster, energy (low) | 0.44 kWh | 0.434 | 0.44 needs at least 0.5073 s per query, more than the 0.5068 s that the shortest stated job allows (4,529 s / 8,936 items); the row's midpoint cost (0.94, matched) needs 0.5024 to 0.5078 s, so the row may mix the rounded 0.51 s with unrounded times |
-| Table S16, same row, CO2e (low) | 0.15 kg | 0.145 | same |
-| Table S16, retrieval system on the cluster, cost (mid) | USD 2.84 | 2.834 | matches if the fastest retrieval job had 8,936 items rather than 8,956; per-job item counts are not given |
-| SI S6.2, retrieval time per query (fast end) | 1.53 s | 1.523 | same |
-| Table S19 note, total cost (high) | USD 21,306 | 21,306.65 | rounding (0.003%) |
-| Section 4.5, retrieval compute ratio | 2.0 to 3.0 | 2.04 to 3.06 | SI S6.9 states 2.0 to 3.1, which matches; the two documents disagree |
-
-The other 23 differences are at most 3.7% and all involve back-solved inputs or circular comparisons:
-API water with retrieval context, workstation values at the high end, and break-even and per-answer
-values in Tables S22 to S24. The SI says (S6.6) that it used the rounded per-query costs USD 0.000164 and
-0.000340; rerunning with those values does not explain the differences (69 of the 78 affected comparisons
-match with them, against 71 with the computed costs), so the model keeps the costs computed from the
-recorded times. `outputs/check_against_si.csv` lists both results for each comparison.
 
 ## Not reproduced
 

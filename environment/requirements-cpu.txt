@@ -14,5 +14,3 @@ openpyxl
 scipy
 scikit-learn
 datasketch
-# Used only by cost/tools/extract_inputs.py to read the source documents (version tested with it).
-python-docx==1.2.0
