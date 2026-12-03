@@ -6,8 +6,8 @@ evaluated here in Python and written into cost/cost_model.xlsx as a live Excel f
 (cost/build_workbook.py), so the two cannot drift apart.
 
 Inputs (all in cost/inputs/):
-    parameters.csv          values stated in the cost section and its SI, extracted by tools/extract_inputs.py
-    assumptions.csv         values the documents do not state, derived by tools/derive_assumptions.py
+    parameters.csv          values stated in the cost section and its SI, each with its location and quoted text
+    assumptions.csv         values the documents do not state, each with how it was derived
     api_prices.csv, training_runs.csv, job_accounting.csv, rebuild_components.csv, acceptance.csv
 
 Cases: every quantity has a low, mid and high case in which all uncertain inputs take their low,
@@ -345,7 +345,7 @@ def IF(c, a, b):
 
 def evaluate(overrides=None):
     """Evaluate every output. `overrides` maps an output key to {case: value} used instead of its formula
-    (for sensitivity runs such as cost/check_against_si.py's run with the SI's rounded per-query costs)."""
+    (for sensitivity runs)."""
     vals, meta = load_inputs()
     results = {}  # key -> {case: value}
     rows = []

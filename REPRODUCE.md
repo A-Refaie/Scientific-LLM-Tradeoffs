@@ -19,7 +19,7 @@ figure and table of the manuscript and its Supplementary Information (SI).
 
 All job scripts are in `scripts/slurm/`. Before submitting: `export PROJECT_ROOT=<your project directory>`,
 add the partition (and account, if needed) directives for your site, build the container
-(`environment/Dockerfile.source`, see `KNOWN_ISSUES.md`), and stage the inputs listed under "Inputs not in
+(`environment/Dockerfile.source`, the recipe as used, which expects the original project layout), and stage the inputs listed under "Inputs not in
 this repository". Each Python script documents its arguments in its docstring and `--help`.
 
 | Step | Job script | Python script | Config |
@@ -132,10 +132,6 @@ python cost/cost_model.py
 
 ```bash
 python cost/build_workbook.py --recalc
-```
-
-```bash
-python cost/check_against_si.py
 ```
 
 ## 8. Run labels
