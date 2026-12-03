@@ -51,7 +51,7 @@ data behind each figure and table.
 | Path | Contents |
 |---|---|
 | `REPRODUCE.md` | pipeline order, generation runs G1 to G5, data behind each figure and table |
-| `KNOWN_ISSUES.md` | limitations of this repository |
+| `TRANSPARENCY.md` | scope of the repository, how it was prepared, and notes for reuse |
 | `Output/` | aggregate result tables (numbers only) with SHA-256 checksums |
 | `cost/` | cost and environmental-footprint model, inputs and checks |
 | `data/README.md`, `data/G4_articles.csv` | data release policy; DOIs of the 4,983 articles with their benchmark membership |

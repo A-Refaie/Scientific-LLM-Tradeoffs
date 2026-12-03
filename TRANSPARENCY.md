@@ -1,9 +1,10 @@
-# Known issues
+# Transparency notes
 
-Limitations of this repository and problems found while preparing it. None of them was resolved by
-changing results; where code or files were changed for this release, the change is stated at the end.
+This file documents the scope of the repository, how it was prepared, and points a reader should know
+when reusing it. No result value was changed while preparing it; every change made to code or files for this
+release is listed at the end.
 
-## What cannot be reproduced from this repository
+## Scope of what can be rerun from this repository
 
 1. **Most aggregate rows cannot be rebuilt here.** The rows of `Output/results_comparison.csv` and the judge
    tables come from per-run, per-item outputs that contain article-derived text and are not released.
@@ -21,7 +22,7 @@ changing results; where code or files were changed for this release, the change 
 6. **37 article DOIs are unresolved.** In `data/G4_articles.csv`, 37 of the 4,983 articles carry only the
    project's file-safe identifier, in which `/` and `_` cannot be told apart (`data/README.md`).
 
-## The cost model
+## About the cost model
 
 7. **The cost model is a reconstruction.** `cost/` was built from the text and tables of the cost section
    and its SI as they stood on 2026-11-02, before the SI was reorganised; `cost/README.md` maps that
@@ -30,7 +31,7 @@ changing results; where code or files were changed for this release, the change 
    reported results, so outputs that use them are consistency checks only. The differences, all at most
    3.7%, are listed in `cost/README.md`.
 
-## Problems in the code
+## Notes on the code
 
 8. **Training and benchmarking use different system prompts.** Fine-tuning (`ft_qa_sft.py` line 170, same
    text in `ft_qa_sft_large.py`) uses "You are an electrochemistry research assistant. Answer clearly,
